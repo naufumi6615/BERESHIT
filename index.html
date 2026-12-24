@@ -96,7 +96,6 @@ button:disabled { opacity: .5; cursor: not-allowed; }
   margin-bottom: 12px;
   letter-spacing: .5px;
 }
-/* Portada principal en vertical (se mantiene intacta) */
 .cover {
   display: block;
   width: min(100%, 340px);
@@ -163,7 +162,6 @@ h2 {
   margin: 0 auto;
   padding: 0 16px;
 }
-/* Cuadrícula de miniaturas horizontales: 1 columna en móvil, 2 en pantallas amplias */
 #grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -183,7 +181,6 @@ h2 {
   display: flex;
   flex-direction: column;
 }
-/* Miniaturas de capítulo acostadas (estilo Webtoon 16:9) */
 .card img {
   display: block;
   width: 100%;
@@ -424,7 +421,6 @@ footer {
     <button class="tab" data-tab="stickers">✨ Stickers Chibi</button>
   </div>
 
-  <!-- PESTAÑA 1: CAPÍTULOS -->
   <section id="tab-caps">
     <h2>Temporada: Génesis (orden cronológico)</h2>
     <div class="wrap">
@@ -434,7 +430,6 @@ footer {
     <div class="wrap" id="gcm"></div>
   </section>
 
-  <!-- PESTAÑA 2: INVITACIONES Y RANGOS -->
   <section id="tab-invites" class="hidden">
     <h2>🎁 Tu progreso e invitaciones</h2>
     <div class="wrap">
@@ -478,7 +473,6 @@ footer {
     </div>
   </section>
 
-  <!-- PESTAÑA 3: STICKERS CHIBI -->
   <section id="tab-stickers" class="hidden">
     <h2>✨ Stickers Chibi (próximamente descargables)</h2>
     <div class="wrap">
@@ -516,7 +510,6 @@ footer {
   </footer>
 </div>
 
-<!-- VISOR DE CAPÍTULO (PDF) -->
 <div id="reader" class="hidden">
   <div class="top">
     <button class="sec" id="back">← Capítulos</button>
@@ -535,7 +528,6 @@ footer {
   <div class="wrap" id="cm" style="padding-bottom:32px;"></div>
 </div>
 
-<!-- MODAL COMPARTIR -->
 <div id="sh">
   <div class="m">
     <p>Compartir BERESHIT en…</p>
@@ -545,10 +537,6 @@ footer {
 <div id="toast"></div>
 
 <script>
-/* ================= CONFIGURACIÓN (lo único que editas) ================= */
-// 1) CAPÍTULOS en orden cronológico.
-//    Miniaturas horizontales (16:9, ej. 1280x720 px): cap-1.jpg a cap-8.jpg en la raíz.
-//    PDFs dentro de /pdfs/ (o ajusta la ruta si los subes sueltos).
 var CHAPTERS = [
   { id: 'cap-1', num: 'Cap. 01', t: 'La creación', ref: 'Génesis 1–2:3', n: 24, thumb: 'cap-1.webp', pdf: 'Cap-1-La-creación.pdf' },
   { id: 'cap-2', num: 'Cap. 02', t: 'Adán y Eva', ref: 'Génesis 2–3', n: 28, thumb: 'cap-2.webp', pdf: 'Cap-2-Adan-y-Eva.pdf' },
@@ -561,10 +549,8 @@ var CHAPTERS = [
   { id: 'cap-9', num: 'Cap. 09', t: 'Genealogía de Sem', ref: 'Génesis 11', n: 18, thumb: 'cap-9.webp', pdf: 'Cap-9-Genealogia-de-Sem.pdf' }
 ];
 
-// 2) COMENTARIOS (opcional, gratis con GitHub en https://giscus.app)
 var GISCUS = { repo: '', repoId: '', category: '', categoryId: '' };
 
-// 3) ECONOMÍA Y RANGOS
 var INVITE_TIERS = [
   { upTo: 20, inviterPts: 50, inviteePts: 50 },
   { upTo: 40, inviterPts: 25, inviteePts: 50 },
@@ -577,7 +563,6 @@ var RANKS = [
   { minXp: 350, name: 'Caminante con Enoc' },
   { minXp: 700, name: 'Atalaya de Bereshit' }
 ];
-/* ======================================================================== */
 
 var $ = function(i) { return document.getElementById(i); };
 var cur = null, tt = null;
@@ -599,7 +584,6 @@ function find(id) {
   return CHAPTERS.filter(function(c) { return c.id === id; })[0];
 }
 
-// Estado local del lector (prototipo antes de conectar Firebase)
 function loadState() {
   var raw = localStorage.getItem('bereshit_user_v1');
   if (raw) return JSON.parse(raw);
@@ -737,82 +721,3 @@ function openReader(c) {
     nv.appendChild(next);
   }
   giscus($('cm'), 'BERESHIT-' + c.id);
-}
-
-function route() {
-  var c = find(location.hash.slice(1));
-  if (c) {
-    $('home').classList.add('hidden');
-    $('reader').classList.remove('hidden');
-    openReader(c);
-    window.scrollTo(0, 0);
-  } else {
-    cur = null;
-    $('reader').classList.add('hidden');
-    $('home').classList.remove('hidden');
-    $('pdfFrame').src = '';
-    renderGrid();
-    renderProfile();
-  }
-}
-
-window.addEventListener('hashchange', route);
-$('back').onclick = function() { location.hash = ''; };
-$('start').onclick = function() { $('grid').scrollIntoView(); };
-
-// Pestañas
-document.querySelectorAll('.tab').forEach(function(btn) {
-  btn.onclick = function() {
-    document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
-    btn.classList.add('active');
-    var name = btn.getAttribute('data-tab');
-    ['caps', 'invites', 'stickers'].forEach(function(id) {
-      $('tab-' + id).classList.toggle('hidden', id !== name);
-    });
-  };
-});
-
-function shareMenu(customText) {
-  var u = location.href.split('#')[0] + (cur ? '#' + cur.id : '');
-  var text = customText || 'Mira este cómic gratuito: BERESHIT, la Biblia narrada desde el principio 📖';
-  var t = encodeURIComponent(text), e = encodeURIComponent(u);
-  var b = $('shb');
-  b.innerHTML = '';
-  [
-    ['WhatsApp', 'https://wa.me/?text=' + t + '%20' + e],
-    ['Telegram', 'https://t.me/share/url?url=' + e + '&text=' + t],
-    ['Facebook', 'https://www.facebook.com/sharer/sharer.php?u=' + e],
-    ['X', 'https://twitter.com/intent/tweet?text=' + t + '&url=' + e]
-  ].forEach(function(o) {
-    var a = el('a', o[0], 'btn');
-    a.href = o[1];
-    a.target = '_blank';
-    a.rel = 'noopener';
-    b.appendChild(a);
-  });
-  var cp = el('button', '🔗 Copiar enlace', 'sec');
-  cp.onclick = function() {
-    navigator.clipboard.writeText(u).then(function() { toast('Enlace copiado 👍'); }, function() { toast(u); });
-  };
-  b.appendChild(cp);
-  var x = el('button', 'Cerrar', 'sec');
-  x.onclick = function() { $('sh').style.display = 'none'; };
-  b.appendChild(x);
-  $('sh').style.display = 'flex';
-}
-
-$('share').onclick = function() { shareMenu(); };
-$('rs').onclick = function() { shareMenu(); };
-$('copyCode').onclick = function() {
-  var code = loadState().code;
-  navigator.clipboard.writeText(code).then(function() { toast('Código copiado: ' + code); }, function() { toast(code); });
-};
-$('shareCode').onclick = function() {
-  var code = loadState().code;
-  shareMenu('Lee BERESHIT gratis conmigo y canjea mi código ' + code + ' para ganar 50 pts 📖');
-};
-
-route();
-</script>
-</body>
-</html>
