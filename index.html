@@ -851,15 +851,18 @@ document.querySelectorAll('.tab').forEach(function(btn) {
 
 function shareMenu(customText) {
   var u = location.href.split('#')[0] + (cur ? '#' + cur.id : '');
-  var text = customText || 'Mira este cómic gratuito: BERESHIT, la Biblia narrada desde el principio 📖';
-  var t = encodeURIComponent(text), e = encodeURIComponent(u);
+  var baseText = 'Mira este cómic gratuito: BERESHIT, la Biblia narrada desde el principio';
+  var inviteText = customText || baseText;
+  var tInvite = encodeURIComponent(inviteText);
+  var tClean = encodeURIComponent(baseText);
+  var e = encodeURIComponent(u);
   var b = $('shb');
   b.innerHTML = '';
   [
-    ['WhatsApp', 'https://wa.me/?text=' + t + '%20' + e],
-    ['Telegram', 'https://t.me/share/url?url=' + e + '&text=' + t],
+    ['WhatsApp', 'https://wa.me/?text=' + tInvite + '%20' + e],
+    ['Telegram', 'https://t.me/share/url?url=' + e + '&text=' + tInvite],
     ['Facebook', 'https://www.facebook.com/sharer/sharer.php?u=' + e],
-    ['X', 'https://twitter.com/intent/tweet?text=' + t + '&url=' + e]
+    ['X', 'https://twitter.com/intent/tweet?text=' + tClean + '&url=' + e]
   ].forEach(function(o) {
     var a = el('a', o[0], 'btn');
     a.href = o[1];
@@ -869,7 +872,7 @@ function shareMenu(customText) {
   });
   var cp = el('button', '🔗 Copiar enlace', 'sec');
   cp.onclick = function() {
-    navigator.clipboard.writeText(u).then(function() { toast('Enlace copiado 👍'); }, function() { toast(u); });
+    navigator.clipboard.writeText(u).then(function() { toast('Enlace copiado 👍'); });
   };
   b.appendChild(cp);
   var x = el('button', 'Cerrar', 'sec');
