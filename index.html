@@ -881,8 +881,15 @@ function shareMenu(customText) {
   $('sh').style.display = 'flex';
 }
 
-$('share').onclick = function() { shareMenu(); };
-$('rs').onclick = function() { shareMenu(); };
+  $('share').onclick = function() {
+    var code = loadState().code;
+    shareMenu('Lee BERESHIT gratis conmigo y canjea mi código ' + code + ' para ganar puntos');
+  };
+  $('rs').onclick = function() {
+    var code = loadState().code;
+    shareMenu('Lee BERESHIT gratis conmigo y canjea mi código ' + code + ' para ganar puntos');
+  };
+  
 $('copyCode').onclick = function() {
   var code = loadState().code;
   navigator.clipboard.writeText(code).then(function() { toast('Código copiado: ' + code); }, function() { toast(code); });
