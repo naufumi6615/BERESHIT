@@ -809,16 +809,6 @@ function openReader(c) {
     nv.appendChild(next);
   }
   giscus($('cm'), 'BERESHIT-' + c.id);
-  var cap = (typeof cur !== 'undefined' && cur) ? cur : (typeof c !== 'undefined' ? c : null);
-var link = $('openCommentsClean');
-if (link && cap && cap.id) {
-  var targetUrl = location.href.split('#')[0] + '#' + cap.id;
-  link.href = targetUrl;
-  link.onclick = function(e) {
-    e.preventDefault();
-    location.replace(targetUrl);
-    location.reload();
-  };
 }
 
 function route() {
