@@ -444,8 +444,10 @@ footer {
       <div id="grid"></div>
     </div>
     <h2>💬 Comentarios de la comunidad</h2>
-    <div class="wrap" id="gcm">
-    </div>
+  <div class="wrap" id="gcm">
+  <button class="sec" id="openHomeComments" type="button">Abrir comentarios de la comunidad</button>
+  <div id="gcmBox"></div>
+  </div>
   </section>
 
   <section id="tab-invites" class="hidden">
@@ -777,7 +779,6 @@ function renderGrid() {
     card.appendChild(info);
     g.appendChild(card);
   });
-    if ($('gcm') && !$('gcm').querySelector('iframe')) giscus($('gcm'), 'BERESHIT-general');
 }
 
 function openReader(c) {
@@ -885,7 +886,13 @@ $('shareCode').onclick = function() {
   var code = loadState().code;
   shareMenu('Lee BERESHIT gratis conmigo y canjea mi código ' + code + ' para ganar 50 pts 📖');
 };
-
+if ($('openHomeComments')) {
+  $('openHomeComments').onclick = function() {
+    this.style.display = 'none';
+    giscus($('gcmBox'), 'BERESHIT-general');
+  };
+}
+  
 route();
 </script>
 </body>
