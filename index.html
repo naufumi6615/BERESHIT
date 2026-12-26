@@ -777,7 +777,7 @@ function renderGrid() {
     card.appendChild(info);
     g.appendChild(card);
   });
-  giscus($('gcm'), 'BERESHIT-general');
+    if ($('gcm') && !$('gcm').querySelector('iframe')) giscus($('gcm'), 'BERESHIT-general');
 }
 
 function openReader(c) {
