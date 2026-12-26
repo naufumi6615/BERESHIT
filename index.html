@@ -445,22 +445,6 @@ footer {
     </div>
     <h2>💬 Comentarios de la comunidad</h2>
     <div class="wrap" id="gcm">
-  <script src="https://giscus.app/client.js"
-    data-repo="naufumi6615/BERESHIT"
-    data-repo-id="R_kgDOWfkvdg"
-    data-category="General"
-    data-category-id="DIC_kwDOWfkvds4DOPRK"
-    data-mapping="specific"
-    data-term="General"
-    data-strict="0"
-    data-reactions-enabled="1"
-    data-emit-metadata="0"
-    data-input-position="bottom"
-    data-theme="preferred_color_scheme"
-    data-lang="es"
-    crossorigin="anonymous"
-    async>
-  </script>
     </div>
   </section>
 
@@ -718,14 +702,14 @@ function renderProfile() {
 }
 
 function giscus(box, term) {
-  box.innerHTML = '';
   if (!GISCUS.repo) {
-    box.appendChild(el('div', 'Los comentarios se activan al configurar giscus (o al conectar Firebase Firestore).', 'note'));
+    box.innerHTML = '';
+    box.appendChild(el('div', 'Los comentarios se activan al configurar giscus.', 'note'));
     return;
   }
+  box.innerHTML = '';
   var s = document.createElement('script');
   s.src = 'https://giscus.app/client.js';
-  
   var attrs = {
     'data-repo': GISCUS.repo,
     'data-repo-id': GISCUS.repoId,
@@ -826,13 +810,14 @@ function route() {
     $('reader').classList.remove('hidden');
     openReader(c);
     window.scrollTo(0, 0);
-  } else {
-    cur = null;
-    $('reader').classList.add('hidden');
-    $('home').classList.remove('hidden');
-    $('pdfFrame').src = '';
-    renderGrid();
-    renderProfile();
+      } else {
+      cur = null;
+      $('reader').classList.add('hidden');
+      $('home').classList.remove('hidden');
+      $('pdfFrame').src = '';
+      $('cm').innerHTML = '';
+      renderGrid();
+      renderProfile();
   }
 }
 
