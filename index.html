@@ -801,6 +801,7 @@ function openReader(c) {
     next.onclick = function() { location.hash = unlockedList[ix + 1].id; };
     nv.appendChild(next);
   }
+  startChapterReadTracker(c.id);
   giscus($('cm'), 'BERESHIT-' + c.id);
 }
 
@@ -817,7 +818,8 @@ function route() {
       $('home').classList.remove('hidden');
       $('pdfFrame').src = '';
       $('cm').innerHTML = '';
-      renderGrid();
+      clearInterval(readTimer);
+    renderGrid();
       renderProfile();
   }
 }
@@ -886,6 +888,114 @@ $('shareCode').onclick = function() {
   var code = loadState().code;
   shareMenu('Lee BERESHIT gratis conmigo y canjea mi código ' + code + ' para ganar 50 pts 📖');
 };
+  var READ_XP_REWARD = 10;
+var READ_BERRIES_REWARD = 5;
+var READ_MIN_SECONDS = 25;
+var readTimer = null;
+var readSeconds = 0;
+
+function getReadRewardMap() {
+  try {
+    return JSON.parse(localStorage.getItem('bereshit_read_rewards_v1') || '{}');
+  } catch (e) {
+    return {};
+  }
+}
+
+function setReadRewardMap(map) {
+  try {
+    localStorage.setItem('bereshit_read_rewards_v1', JSON.stringify(map));
+  } catch (e) {}
+}
+
+function markChapterReadRewards(chapterId) {
+  var key = String(chapterId);
+  var claimed = getReadRewardMap();
+  if (claimed[key]) return;
+
+  claimed[key] = true;
+  setReadRewardMap(claimed);
+
+  var st = loadState();
+  st.xp = (st.xp || 0) + READ_XP_REWARD;
+  st.pts = (st.pts || 0) + READ_BERRIES_REWARD;
+  saveState(st);
+
+  if (typeof renderProfile === 'function') renderProfile();
+  if (typeof renderGrid === 'function') renderGrid();
+  if (typeof toast === 'function') {
+    toast('+' + READ_XP_REWARD + ' XP y +' + READ_BERRIES_REWARD + ' Berries');
+  }
+}
+
+function startChapterReadTracker(chapterId) {
+  clearInterval(readTimer);
+  readSeconds = 0;
+
+  var key = String(chapterId);
+  if (getReadRewardMap()[key]) return;
+
+  readTimer = setInterval(function() {
+    if (document.hidden) return;
+    if (!$('reader') || $('reader').classList.contains('hidden')) return;
+
+    readSeconds += 1;
+    var nearBottom =
+      window.innerHeight + window.scrollY >= document.body.scrollHeight - 160;
+
+    if (readSeconds >= READ_MIN_SECONDS && nearBottom) {
+      clearInterval(readTimer);
+      markChapterReadRewards(key);
+    }
+  }, 1000);
+}
+var COMMENT_BERRIES_REWARD = 2;
+var COMMENT_COOLDOWN_MS = 2 * 60 * 60 * 1000; // 2 horas
+
+function getCommentRewardMap() {
+  try {
+    return JSON.parse(localStorage.getItem('bereshit_comment_rewards_v1') || '{}');
+  } catch (e) {
+    return {};
+  }
+}
+
+function setCommentRewardMap(map) {
+  try {
+    localStorage.setItem('bereshit_comment_rewards_v1', JSON.stringify(map));
+  } catch (e) {}
+}
+
+function claimChapterCommentBerries(chapterId) {
+  if (!chapterId) return;
+  var key = 'BERESHIT-' + String(chapterId);
+  var map = getCommentRewardMap();
+  var now = Date.now();
+
+  if (map[key] && now - map[key] < COMMENT_COOLDOWN_MS) return;
+
+  map[key] = now;
+  setCommentRewardMap(map);
+
+  var st = loadState();
+  st.pts = (st.pts || 0) + COMMENT_BERRIES_REWARD;
+  saveState(st);
+
+  if (typeof renderProfile === 'function') renderProfile();
+  if (typeof toast === 'function') {
+    toast('+' + COMMENT_BERRIES_REWARD + ' Berries por comentar en el capítulo');
+  }
+}
+
+(function bindChapterCommentReward() {
+  var cmEl = $('cm');
+  if (!cmEl) return;
+  cmEl.addEventListener('pointerdown', function() {
+    if (!cur || !cur.id) return;
+    claimChapterCommentBerries(cur.id);
+  }, { passive: true });
+})();
+
 if ($('openHomeComments')) {
   $('openHomeComments').onclick = function() {
     this.style.display = 'none';
