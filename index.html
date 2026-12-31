@@ -471,28 +471,6 @@ footer {
             <div class="lbl">Puntos (adelanto = 50 pts)</div>
           </div>
           <div class="stat">
-            async function shareNative(title, text, url) {
-  var shareUrl = url || location.href;
-  var shareData = {
-    title: title || 'BERESHIT',
-    text: text || 'Mira la página web de BERESHIT:',
-    url: shareUrl
-  };
-
-  if (navigator.share) {
-    try {
-      await navigator.share(shareData);
-      return;
-    } catch (err) {
-      if (err && err.name === 'AbortError') return;
-    }
-  }
-
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    await navigator.clipboard.writeText(shareUrl);
-    if (typeof showToast === 'function') showToast('Enlace copiado');
-  }
-}
 <div class="num" id="stXp">0</div>
             <div class="lbl">XP de constancia</div>
           </div>
