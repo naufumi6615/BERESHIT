@@ -571,7 +571,29 @@ footer {
     <button class="sec" id="back">← Capítulos</button>
     <b id="rt"></b>
     <button class="sec" id="rs">📲</button>
-    <a class="go btn" id="rp" download>⬇ PDF</a>
+   async function shareNative(title, text, url) {
+  var shareUrl = url || location.href;
+  var shareData = {
+    title: title || 'BERESHIT',
+    text: text || 'Mira la página web de BERESHIT:',
+    url: shareUrl
+  };
+
+  if (navigator.share) {
+    try {
+      await navigator.share(shareData);
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    await navigator.clipboard.writeText(shareUrl);
+    if (typeof showToast === 'function') showToast('Enlace copiado');
+  }
+}
+ <a class="go btn" id="rp" download>⬇ PDF</a>
   </div>
   <div id="pdfFrameWrap">
     <iframe id="pdfFrame" title="Visor de capítulo PDF"></iframe>
