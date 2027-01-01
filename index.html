@@ -984,7 +984,8 @@ function startChapterReadTracker(chapterId) {
   readSeconds = 0;
 
   var key = String(chapterId);
-  if (getReadRewardMap()[key]) return;
+if (getReadRewardMap()[key]) return;
+markChapterReadRewards(key);
 
   readTimer = setInterval(function() {
     if (document.hidden) return;
@@ -994,10 +995,9 @@ function startChapterReadTracker(chapterId) {
     var nearBottom =
       window.innerHeight + window.scrollY >= document.body.scrollHeight - 160;
 
-    if (readSeconds >= READ_MIN_SECONDS && nearBottom) {
-      clearInterval(readTimer);
-      markChapterReadRewards(key);
-    }
+    if (readSeconds >= READ_MIN_SECONDS) {
+  clearInterval(readTimer);
+}
   }, 1000);
 }
 var COMMENT_BERRIES_REWARD = 2;
