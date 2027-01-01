@@ -678,21 +678,19 @@ function toast(t) {
 }
 
 function loadState() {
-  var raw = localStorage.getItem('bereshit_user_v1');
-  var st = raw ? JSON.parse(raw) : {
-    code: 'BERE-' + Math.random().toString(36).substring(2, 6).toUpperCase(),
-    points: 0,
-    xp: 0,
-    invitesCount: 0,
-    invitedBy: null,
-    unlockedCaps: []
-  };
+  var raw = null;
+  try { raw = localStorage.getItem('bereshit_user_v1'); } catch (e) {}
+  var st = {};
+  if (raw) {
+    try { st = JSON.parse(raw) || {}; } catch (e) { st = {}; }
+  }
   if (!Array.isArray(st.unlockedCaps)) st.unlockedCaps = [];
   if (!st.code) st.code = 'BERE-' + Math.random().toString(36).substring(2, 6).toUpperCase();
-if (st.pts == null) st.pts = Number(st.points || 0);
-st.points = st.pts;
+  if (st.pts == null) st.pts = Number(st.points || 0);
+  st.points = st.pts;
   return st;
 }
+
 function saveState(st) {
   localStorage.setItem('bereshit_user_v1', JSON.stringify(st));
 }
