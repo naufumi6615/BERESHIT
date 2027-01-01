@@ -686,7 +686,10 @@ function loadState() {
   if (!Array.isArray(st.unlockedCaps)) st.unlockedCaps = [];
   if (!st.code) st.code = 'BERE-' + Math.random().toString(36).substring(2, 6).toUpperCase();
   if (st.pts == null) st.pts = Number(st.points || 0);
-  st.points = st.pts;
+    st.points = st.pts;
+  st.xp = Number(st.xp || 0);
+  st.invitesCount = Number(st.invitesCount || 0);
+  saveState(st);
   return st;
 }
 
@@ -739,7 +742,7 @@ st.points = st.pts;
 
 function renderProfile() {
   var st = loadState();
-  $('#stPts').textContent = (st.pts ?? st.points ?? 0);
+    syncPbHud();
   $('stXp').textContent = st.xp;
   $('stRank').textContent = getRank(st.xp);
   $('stInv').textContent = st.invitesCount;
