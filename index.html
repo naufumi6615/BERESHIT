@@ -713,6 +713,9 @@ function loadState() {
 function saveState(st) {
   try {
     localStorage.setItem('bereshit_user_v1', JSON.stringify(st));
+     if (window.BERE_CLOUD && typeof window.BERE_CLOUD.syncUser === 'function') {
+      window.BERE_CLOUD.syncUser(st).catch(function() {});
+     }
   } catch (e) {}
 }
 
