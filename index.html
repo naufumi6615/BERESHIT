@@ -638,27 +638,40 @@ var FIREBASE_CFG = {
 };
 
 async function canjearCodigoFirestore(codigo) {
-  var base = 'https://firestore.googleapis.com/v1/projects/' + FIREBASE_CFG.projectId + '/databases/(default)/documents/codigos_canjeados';
-  var check = await fetch(base + '/' + encodeURIComponent(codigo) + '?key=' + FIREBASE_CFG.apiKey);
-  if (check.ok) return { ok: false, msg: 'Ese código ya fue canjeado.' };
-  if (check.status !== 404) return { ok: false, msg: 'No se pudo validar en la nube.' };
+  var FS = 'https://firestore.googleapis.com/v1/projects/' + FIREBASE_CFG.projectId + '/databases/(default)/documents';
 
-  var res = await fetch(base + '?documentId=' + encodeURIComponent(codigo) + '&key=' + FIREBASE_CFG.apiKey, {
+async function canjearCodigoFirestore(codigo) {
+  var res = await fetch(FS + '/invitaciones?documentId=' + encodeURIComponent(loadState().code) + '&key=' + FIREBASE_CFG.apiKey, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      fields: {
-        usado: { booleanValue: true },
-        canjeadoEn: { timestampValue: new Date().toISOString() }
-      }
-    })
+    body: JSON.stringify({ fields: { dueno: { stringValue: codigo } } })
   });
-
-  if (res.status === 409) return { ok: false, msg: 'Ese código acaba de usarse.' };
+  if (res.status === 409) return { ok: false, msg: 'Ya habías canjeado un código.' };
   if (!res.ok) return { ok: false, msg: 'Error al registrar el canje.' };
   return { ok: true, msg: '¡Código canjeado! Recibiste +50 pts y +10 XP.' };
 }
 
+async function sincronizarInvitaciones() {
+  var res = await fetch(FS + ':runQuery?key=' + FIREBASE_CFG.apiKey, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ structuredQuery: {
+      from: [{ collectionId: 'invitaciones' }],
+      where: { fieldFilter: { field: { fieldPath: 'dueno' }, op: 'EQUAL', value: { stringValue: loadState().code } } }
+    } })
+  });
+  if (!res.ok) return;
+  var total = (await res.json()).filter(function(r) { return r.document; }).length;
+  var st = loadState();
+  if (total <= st.invitesCount) return;
+  for (var n = st.invitesCount + 1; n <= total; n++) {
+    st.pts += INVITE_TIERS.find(function(t) { return n <= t.upTo; }).inviterPts;
+  }
+  st.invitesCount = total;
+  saveState(st);
+  renderProfile();
+  toast('¡Tienes ' + total + ' amigos invitados! Puntos actualizados.');
+}
 var $ = function(i) { return document.getElementById(i); };
 var cur = null, tt = null;
 
@@ -1102,6 +1115,7 @@ function syncPbHud() {
   syncPbHud();
   
 route();
+sincronizarInvitaciones();
 </script>
 </body>
 </html>
