@@ -485,7 +485,6 @@ body.reading #pbTopBadge { display: none; }
     <div class="wrap">
       <div class="panel">
         <div class="stats">
-          <div class="stat">
             <div class="stat">
   <div class="num" id="stPts"><span id="pbBoxValue">0</span></div>
   <div class="lbl">Puntos Berechit</div>
@@ -692,8 +691,11 @@ function loadState() {
 }
 
 function saveState(st) {
-  localStorage.setItem('bereshit_user_v1', JSON.stringify(st));
+  try {
+    localStorage.setItem('bereshit_user_v1', JSON.stringify(st));
+  } catch (e) {}
 }
+
 function getRank(xp) {
   var r = RANKS[0].name;
   for (var i = 0; i < RANKS.length; i++) {
@@ -718,11 +720,13 @@ function find(id) {
 function unlockWithPoints(c) {
   var cost = c.unlockCost || UNLOCK_COST_DEFAULT;
   var st = loadState();
-  if (st.points < cost) {
-    toast('Te faltan puntos (' + st.points + '/' + cost + '). Ve a Invitaciones & Rangos.');
-    return;
-  }
-  st.points -= cost;
+  var ptsActuales = Number(st.pts ?? st.points ?? 0);
+if (ptsActuales < cost) {
+  toast('Te faltan puntos (' + ptsActuales + '/' + cost + '). Ve a Invitaciones & Rangos.');
+  return;
+}
+st.pts = ptsActuales - cost;
+st.points = st.pts;
   if (st.unlockedCaps.indexOf(c.id) === -1) {
     st.unlockedCaps.push(c.id);
   }
