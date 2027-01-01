@@ -1137,6 +1137,7 @@ function cargarStickers() {
         var label = f.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ');
         var card = el('div', '', 'sticker-card');
         var img = document.createElement('img');        img.src = f.download_url;img.src = 'stickers/' + encodeURIComponent(f.name);
+        img.src = f.download_url;
         img.alt = label;
         img.style.cssText = 'width:100%;aspect-ratio:1;object-fit:contain';
         var owned = (loadState().stickers || []).indexOf(f.name) !== -1;
