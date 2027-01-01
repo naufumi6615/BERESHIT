@@ -734,7 +734,7 @@ function unlockWithPoints(c) {
 
 function renderProfile() {
   var st = loadState();
-  $('stPts').textContent = st.points;
+  $('#stPts').textContent = (st.pts ?? st.points ?? 0);
   $('stXp').textContent = st.xp;
   $('stRank').textContent = getRank(st.xp);
   $('stInv').textContent = st.invitesCount;
@@ -775,7 +775,8 @@ function renderProfile() {
     box.appendChild(row);
   }
 }
-
+if (typeof syncPbHud === 'function') syncPbHud();
+  
 function giscus(box, term) {
   if (!GISCUS.repo) {
     box.innerHTML = '';
