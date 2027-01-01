@@ -610,6 +610,32 @@ var RANKS = [
   { minXp: 350, name: 'Caminante con Enoc' },
   { minXp: 700, name: 'Atalaya de Bereshit' }
 ];
+var FIREBASE_CFG = {
+  projectId: 'bereshit-app',
+  apiKey: 'AIzaSyCKuTMKCnKy3TH2MLNKFJk5-5z2J7Y1R8A'
+};
+
+async function canjearCodigoFirestore(codigo) {
+  var base = 'https://firestore.googleapis.com/v1/projects/' + FIREBASE_CFG.projectId + '/databases/(default)/documents/codigos_canjeados';
+  var check = await fetch(base + '/' + encodeURIComponent(codigo) + '?key=' + FIREBASE_CFG.apiKey);
+  if (check.ok) return { ok: false, msg: 'Ese código ya fue canjeado.' };
+  if (check.status !== 404) return { ok: false, msg: 'No se pudo validar en la nube.' };
+
+  var res = await fetch(base + '?documentId=' + encodeURIComponent(codigo) + '&key=' + FIREBASE_CFG.apiKey, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      fields: {
+        usado: { booleanValue: true },
+        canjeadoEn: { timestampValue: new Date().toISOString() }
+      }
+    })
+  });
+
+  if (res.status === 409) return { ok: false, msg: 'Ese código acaba de usarse.' };
+  if (!res.ok) return { ok: false, msg: 'Error al registrar el canje.' };
+  return { ok: true, msg: '¡Código canjeado! Recibiste +50 pts y +10 XP.' };
+}
 
 var $ = function(i) { return document.getElementById(i); };
 var cur = null, tt = null;
@@ -702,17 +728,25 @@ function renderProfile() {
     inp.id = 'inviteInput';
     inp.placeholder = 'Ej. BERE-AB12';
     var btn = el('button', 'Canjear (+50 pts)', 'go');
-    btn.onclick = function() {
-      var val = (inp.value || '').trim().toUpperCase();
-      if (!val || val.length < 6) { toast('Escribe un código válido (ej. BERE-AB12).'); return; }
-      if (val === st.code) { toast('No puedes canjear tu propio código.'); return; }
-      st.invitedBy = val;
-      st.points += 50;
-      st.xp += 10;
-      saveState(st);
-      renderProfile();
-      toast('¡Código canjeado! Recibiste +50 pts y +10 XP.');
-    };
+    btn.onclick = async function() {
+  var val = (inp.value || '').trim().toUpperCase();
+  if (!val || val.length < 6) { toast('Escribe un código válido'); return; }
+  if (val === st.code) { toast('No puedes canjear tu propio código'); return; }
+
+  btn.disabled = true;
+  var r = await canjearCodigoFirestore(val);
+  btn.disabled = false;
+
+  if (!r.ok) { toast(r.msg); return; }
+
+  st.invitedBy = val;
+  st.points = (st.points || 0) + 50;
+  st.xp = (st.xp || 0) + 10;
+  saveState(st);
+  renderProfile();
+  toast(r.msg);
+};
+
     row.appendChild(inp);
     row.appendChild(btn);
     box.appendChild(row);
