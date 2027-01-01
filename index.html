@@ -1124,5 +1124,124 @@ function syncPbHud() {
 route();
 sincronizarInvitaciones();
 </script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+  import {
+    getAuth,
+    GoogleAuthProvider,
+    signInWithPopup,
+    signInWithRedirect,
+    signOut,
+    onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+  import {
+    getFirestore,
+    doc,
+    getDoc,
+    setDoc,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "TU_API_KEY",
+    authDomain: "bereshit-app.firebaseapp.com",
+    projectId: "bereshit-app",
+    storageBucket: "bereshit-app.firebasestorage.app",
+    messagingSenderId: "TU_SENDER_ID",
+    appId: "TU_APP_ID"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const provider = new GoogleAuthProvider();
+
+  const statusEl = document.getElementById("authStatus");
+  const btnLogin = document.getElementById("btnGoogleLogin");
+  const btnLogout = document.getElementById("btnGoogleLogout");
+
+  let currentUser = null;
+
+  function paintAuthUI(user) {
+    if (!statusEl || !btnLogin || !btnLogout) return;
+    if (user) {
+      statusEl.textContent = "Conectado como " + (user.displayName || user.email || "Usuario");
+      btnLogin.classList.add("hidden");
+      btnLogout.classList.remove("hidden");
+    } else {
+      statusEl.textContent = "Modo invitado (solo este dispositivo)";
+      btnLogin.classList.remove("hidden");
+      btnLogout.classList.add("hidden");
+    }
+  }
+
+  async function syncUser(stateObj) {
+    if (!currentUser || !stateObj) return;
+    const ref = doc(db, "users", currentUser.uid);
+    await setDoc(ref, {
+      uid: currentUser.uid,
+      email: currentUser.email || "",
+      name: currentUser.displayName || "",
+      points: Number(stateObj.points ?? stateObj.pts ?? 0),
+      xp: Number(stateObj.xp ?? 0),
+      invitesCount: Number(stateObj.invitesCount ?? 0),
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+  }
+
+  async function loadAndMergeUser(user) {
+    const ref = doc(db, "users", user.uid);
+    const snap = await getDoc(ref);
+    const localState = typeof loadState === "function" ? loadState() : {};
+
+    if (snap.exists()) {
+      const cloud = snap.data();
+      const merged = {
+        ...localState,
+        points: Math.max(Number(localState.points ?? localState.pts ?? 0), Number(cloud.points ?? 0)),
+        pts: Math.max(Number(localState.points ?? localState.pts ?? 0), Number(cloud.points ?? 0)),
+        xp: Math.max(Number(localState.xp ?? 0), Number(cloud.xp ?? 0)),
+        invitesCount: Math.max(Number(localState.invitesCount ?? 0), Number(cloud.invitesCount ?? 0))
+      };
+      if (typeof saveState === "function") {
+        localStorage.setItem("bereshit_user_v1", JSON.stringify(merged));
+      }
+      if (typeof renderAll === "function") renderAll();
+      await syncUser(merged);
+    } else {
+      await syncUser(localState);
+    }
+  }
+
+  window.BERE_CLOUD = { syncUser };
+
+  btnLogin?.addEventListener("click", async () => {
+    try {
+      await signInWithPopup(auth, provider);
+    } catch (err) {
+      if (err && (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment")) {
+        await signInWithRedirect(auth, provider);
+      } else {
+        console.error("Error al iniciar sesión:", err);
+      }
+    }
+  });
+
+  btnLogout?.addEventListener("click", async () => {
+    try {
+      await signOut(auth);
+    } catch (err) {
+      console.error("Error al cerrar sesión:", err);
+    }
+  });
+
+  onAuthStateChanged(auth, async (user) => {
+    currentUser = user;
+    paintAuthUI(user);
+    if (user) {
+      await loadAndMergeUser(user);
+    }
+  });
+</script>
 </body>
 </html>
