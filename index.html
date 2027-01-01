@@ -1083,8 +1083,10 @@ function syncPbHud() {
     var pb = Number(st.pts || 0);
     var topEl = document.getElementById('pbTopBadge');
     var boxEl = document.getElementById('pbBoxValue');
-    if (topEl) topEl.textContent = 'PB ' + pb;
-    if (boxEl) boxEl.textContent = String(pb);
+    var stPtsEl = document.getElementById('stPts');
+  if (topEl) topEl.textContent = 'PB ' + pb;
+    if (boxEl) boxEl.textif (stPtsEl && !boxEl) stPtsEl.textContent = String(pb);
+  Content = String(pb);
   }
   syncPbHud();
   
