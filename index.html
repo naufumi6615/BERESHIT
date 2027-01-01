@@ -688,6 +688,9 @@ function loadState() {
     unlockedCaps: []
   };
   if (!Array.isArray(st.unlockedCaps)) st.unlockedCaps = [];
+  if (!st.code) st.code = 'BERE-' + Math.random().toString(36).substring(2, 6).toUpperCase();
+if (st.pts == null) st.pts = Number(st.points || 0);
+st.points = st.pts;
   return st;
 }
 function saveState(st) {
@@ -741,6 +744,7 @@ function renderProfile() {
   $('myCode').textContent = st.code;
 
   var box = $('redeemBox');
+  if (!box) return;
   box.innerHTML = '';
   if (st.invitedBy) {
     box.appendChild(el('div', '✅ Ya canjeaste el código ' + st.invitedBy + '. Este beneficio es de un solo uso y ya quedó bloqueado.', 'ok-msg'));
@@ -763,7 +767,8 @@ function renderProfile() {
   if (!r.ok) { toast(r.msg); return; }
 
   st.invitedBy = val;
-  st.points = (st.points || 0) + 50;
+  st.pts = (st.pts ?? st.points ?? 0) + 50;
+st.points = st.pts;
   st.xp = (st.xp || 0) + 10;
   saveState(st);
   renderProfile();
