@@ -1085,8 +1085,8 @@ function syncPbHud() {
     var boxEl = document.getElementById('pbBoxValue');
     var stPtsEl = document.getElementById('stPts');
   if (topEl) topEl.textContent = 'PB ' + pb;
-    if (boxEl) boxEl.textif (stPtsEl && !boxEl) stPtsEl.textContent = String(pb);
-  Content = String(pb);
+    if (boxEl) boxEl.textContent = String(pb);
+  if (stPtsEl && !boxEl) stPtsEl.textContent = String(pb);
   }
   syncPbHud();
   
