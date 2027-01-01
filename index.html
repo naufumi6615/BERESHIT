@@ -1337,9 +1337,14 @@ setInterval(function() {
         img.src = path;
         img.alt = img.title = f.name.replace(/\.[^.]+$/, "");
         img.style.cssText = "border-radius:50%;object-fit:cover;cursor:pointer";
-        img.onerror = () => img.remove();
-        img.onclick = () => setAvatar(path);
-        document.getElementById("avatarList").appendChild(img);
+                const item = document.createElement("figure");
+        item.style.cssText = "margin:0;width:72px;text-align:center;cursor:pointer;font-size:12px;overflow-wrap:anywhere";
+        const name = document.createElement("figcaption");
+        name.textContent = img.alt.replace(/[-_]+/g, " ");
+        item.append(img, name);
+        img.onerror = () => item.remove();
+        item.onclick = () => setAvatar(path);
+        document.getElementById("avatarList").appendChild(item);
       });
     })
     .catch(() => {});
